@@ -28,21 +28,23 @@ JAEGER_API = "http://localhost:16686/api/traces?service=task-api&operation=POST%
 
 def grafana(page, out):
     for attempt in range(4):  # Grafana can need a while on first boot
-        page.goto(GRAFANA, wait_until="networkidle", timeout=90000)
         try:
-            page.get_by_text("Requests per second").first.wait_for(timeout=30000)
+            # not "networkidle": Grafana Live keeps a connection open, so the page never goes idle
+            page.goto(GRAFANA, wait_until="load", timeout=60000)
+            page.get_by_text("Requests per second").first.wait_for(timeout=45000)
             page.wait_for_timeout(8000)  # let the panels draw their data
             page.screenshot(path=out / "grafana-dashboard.png")
             print("captured grafana-dashboard")
             return
         except Exception as err:
             print("grafana not ready, retrying", attempt, err)
+            page.screenshot(path=out / "grafana-debug.png")
             page.wait_for_timeout(10000)
 
 
 def jaeger_detail(page, out):
     trace_id = page.request.get(JAEGER_API).json()["data"][0]["traceID"]
-    page.goto(f"http://localhost:16686/trace/{trace_id}", wait_until="networkidle")
+    page.goto(f"http://localhost:16686/trace/{trace_id}", wait_until="load")
     page.wait_for_timeout(4000)
     page.screenshot(path=out / "jaeger-trace-detail.png")
     print("captured jaeger-trace-detail", trace_id)
