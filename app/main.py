@@ -51,7 +51,7 @@ LATENCY = Histogram("http_request_duration_seconds", "Request latency", ["method
 TASKS = Counter("tasks_created_total", "Tasks created")
 
 app = Flask(__name__)
-FlaskInstrumentor().instrument_app(app)
+FlaskInstrumentor().instrument_app(app, excluded_urls="/metrics,/health")  # skip scrape/probe noise
 
 tasks, lock = {}, Lock()
 
