@@ -1,0 +1,19 @@
+$ kubectl get nodes
+NAME                   STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION     CONTAINER-RUNTIME
+devops-control-plane   Ready    control-plane   46s   v1.35.0   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   7.0.0-1024-azure   containerd://2.2.0
+
+$ kubectl -n task-api get pods,svc,deploy
+NAME                             READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+pod/jaeger-84447dcc9d-mx627      1/1     Running   0          21s   10.244.0.5   devops-control-plane   <none>           <none>
+pod/prometheus-6cfcc75bd-tv9v4   1/1     Running   0          21s   10.244.0.6   devops-control-plane   <none>           <none>
+pod/task-api-6d6ddd5fb4-brpxk    1/1     Running   0          21s   10.244.0.7   devops-control-plane   <none>           <none>
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)              AGE   SELECTOR
+service/jaeger       ClusterIP   10.96.184.222   <none>        16686/TCP,4318/TCP   22s   app=jaeger
+service/prometheus   ClusterIP   10.96.205.2     <none>        9090/TCP             21s   app=prometheus
+service/task-api     NodePort    10.96.86.152    <none>        80:30080/TCP         21s   app=task-api
+
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                            SELECTOR
+deployment.apps/jaeger       1/1     1            1           21s   jaeger       jaegertracing/all-in-one:1.62.0   app=jaeger
+deployment.apps/prometheus   1/1     1            1           21s   prometheus   prom/prometheus:v2.55.1           app=prometheus
+deployment.apps/task-api     1/1     1            1           21s   task-api     task-api:ci                       app=task-api

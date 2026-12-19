@@ -1,0 +1,8 @@
+Excerpt of the OWASP ZAP API scan output (CI run 22); 118 PASS lines omitted
+
+Total of 140 URLs
+WARN-NEW: HTTP Only Site [10106] x 1 
+	http://localhost:8080/tasks/id (0)
+WARN-NEW: Cross Site Scripting Weakness (Persistent in JSON Response) [40014] x 1 
+	http://localhost:8080/tasks (200 OK)
+FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 2	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 118

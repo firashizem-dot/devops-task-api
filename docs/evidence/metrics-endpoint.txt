@@ -1,27 +1,40 @@
-GET /metrics output (Prometheus format; in-process run)
-# HELP http_requests_total Total HTTP requests
-http_requests_total{endpoint="/tasks",method="POST",status="201"} 8.0
-http_requests_total{endpoint="/tasks",method="GET",status="200"} 1.0
-http_requests_total{endpoint="/tasks/<task_id>",method="PUT",status="200"} 1.0
-http_requests_total{endpoint="/tasks/<task_id>",method="DELETE",status="204"} 1.0
-http_requests_total{endpoint="/tasks/<task_id>",method="GET",status="404"} 1.0
-http_requests_total{endpoint="/tasks",method="POST",status="400"} 1.0
-http_requests_total{endpoint="/health",method="GET",status="200"} 1.0
-# HELP http_requests_created Total HTTP requests
-# HELP http_request_duration_seconds Request latency
-http_request_duration_seconds_count{endpoint="/tasks",method="POST"} 9.0
-http_request_duration_seconds_sum{endpoint="/tasks",method="POST"} 0.0013305019999734213
-http_request_duration_seconds_count{endpoint="/tasks",method="GET"} 1.0
-http_request_duration_seconds_sum{endpoint="/tasks",method="GET"} 4.5209999996131955e-05
-http_request_duration_seconds_count{endpoint="/tasks/<task_id>",method="PUT"} 1.0
-http_request_duration_seconds_sum{endpoint="/tasks/<task_id>",method="PUT"} 7.615600000576705e-05
-http_request_duration_seconds_count{endpoint="/tasks/<task_id>",method="DELETE"} 1.0
-http_request_duration_seconds_sum{endpoint="/tasks/<task_id>",method="DELETE"} 3.2331999989310134e-05
-http_request_duration_seconds_count{endpoint="/tasks/<task_id>",method="GET"} 1.0
-http_request_duration_seconds_sum{endpoint="/tasks/<task_id>",method="GET"} 4.089699999099139e-05
-http_request_duration_seconds_count{endpoint="/health",method="GET"} 1.0
-http_request_duration_seconds_sum{endpoint="/health",method="GET"} 3.3814000005349953e-05
-# HELP http_request_duration_seconds_created Request latency
-# HELP tasks_created_total Tasks created
-tasks_created_total 8.0
-# HELP tasks_created_created Tasks created
+http_requests_total{endpoint="/health",method="GET",status="200"} 44.0
+http_requests_total{endpoint="/tasks",method="POST",status="201"} 40.0
+http_requests_total{endpoint="/tasks",method="GET",status="200"} 40.0
+http_requests_total{endpoint="/tasks/<task_id>",method="PUT",status="200"} 40.0
+http_requests_total{endpoint="/tasks/<task_id>",method="DELETE",status="204"} 10.0
+http_requests_total{endpoint="/tasks/<task_id>",method="GET",status="404"} 8.0
+http_requests_total{endpoint="/tasks",method="POST",status="400"} 5.0
+http_requests_created{endpoint="/health",method="GET",status="200"} 1.7977008908825948e+09
+http_requests_created{endpoint="/tasks",method="POST",status="201"} 1.7977008909194124e+09
+http_requests_created{endpoint="/tasks",method="GET",status="200"} 1.797700890939708e+09
+http_requests_created{endpoint="/tasks/<task_id>",method="PUT",status="200"} 1.7977008909467099e+09
+http_requests_created{endpoint="/tasks/<task_id>",method="DELETE",status="204"} 1.797700891983893e+09
+http_requests_created{endpoint="/tasks/<task_id>",method="GET",status="404"} 1.7977008923338916e+09
+http_requests_created{endpoint="/tasks",method="POST",status="400"} 1.79770089302707e+09
+http_request_duration_seconds_bucket{endpoint="/health",le="0.005",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="0.01",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="0.025",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="0.05",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="0.075",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="0.1",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="0.25",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="0.5",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="0.75",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="1.0",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="2.5",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="5.0",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="7.5",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="10.0",method="GET"} 44.0
+http_request_duration_seconds_bucket{endpoint="/health",le="+Inf",method="GET"} 44.0
+http_request_duration_seconds_count{endpoint="/health",method="GET"} 44.0
+http_request_duration_seconds_sum{endpoint="/health",method="GET"} 0.003893873000038184
+http_request_duration_seconds_bucket{endpoint="/tasks",le="0.005",method="POST"} 45.0
+http_request_duration_seconds_bucket{endpoint="/tasks",le="0.01",method="POST"} 45.0
+http_request_duration_seconds_bucket{endpoint="/tasks",le="0.025",method="POST"} 45.0
+http_request_duration_seconds_bucket{endpoint="/tasks",le="0.05",method="POST"} 45.0
+http_request_duration_seconds_bucket{endpoint="/tasks",le="0.075",method="POST"} 45.0
+http_request_duration_seconds_bucket{endpoint="/tasks",le="0.1",method="POST"} 45.0
+http_request_duration_seconds_bucket{endpoint="/tasks",le="0.25",method="POST"} 45.0
+http_request_duration_seconds_bucket{endpoint="/tasks",le="0.5",method="POST"} 45.0
+http_request_duration_seconds_bucket{endpoint="/tasks",le="0.75",method="POST"} 45.0

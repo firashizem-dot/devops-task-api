@@ -1,0 +1,16 @@
+Excerpt of the Trivy misconfiguration scan (CI run 22): results per file
+
+k8s/configmap.yaml (kubernetes)
+Tests: 41 (SUCCESSES: 40, FAILURES: 1)
+Failures: 1 (MEDIUM: 1, HIGH: 0, CRITICAL: 0)
+k8s/deployment.yaml (kubernetes)
+Tests: 41 (SUCCESSES: 39, FAILURES: 2)
+Failures: 2 (MEDIUM: 2, HIGH: 0, CRITICAL: 0)
+k8s/observability.yaml (kubernetes)
+Tests: 55 (SUCCESSES: 41, FAILURES: 14)
+Failures: 14 (MEDIUM: 8, HIGH: 6, CRITICAL: 0)
+
+task-api findings:
+KSV-01010 (MEDIUM): ConfigMap 'task-api-config' in 'task-api' namespace stores sensitive contents in key(s) or value(s) '{"LOG_LEVEL"}'
+KSV-0013 (MEDIUM): Container 'task-api' of Deployment 'task-api' should specify an image tag
+KSV-0125 (MEDIUM): Container task-api in deployment task-api (namespace: task-api) uses an image from an untrusted registry.

@@ -1,0 +1,17 @@
+Excerpt of the Trivy image scan (CI run 22): Report Summary (first rows)
+
+Report Summary
+
+┌──────────────────────────────────────────────────────────────────────────────────┬────────────┬─────────────────┬─────────┐
+│                                      Target                                      │    Type    │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ task-api:ci (debian 13.8)                                                        │   debian   │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/pip-25.0.1.dist-info/METADATA             │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ venv/lib/python3.12/site-packages/blinker-1.9.0.dist-info/METADATA               │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ venv/lib/python3.12/site-packages/certifi-2026.11.20.dist-info/METADATA          │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ venv/lib/python3.12/site-packages/charset_normalizer-3.5.3.dist-info/METADATA    │ python-pkg │        0        │    -    │
+... (all remaining Python packages: 0 vulnerabilities)
