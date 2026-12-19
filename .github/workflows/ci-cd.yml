@@ -1,0 +1,72 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/task-api
+
+jobs:
+  # 1) Lint + unit tests
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Lint
+        run: flake8 --max-line-length 110 app tests
+      - name: Unit tests + coverage
+        run: |
+          mkdir -p evidence
+          pytest -v --cov=app --cov-report=term --cov-report=xml | tee evidence/unit-tests.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: ev-tests, path: evidence/}
+
+  # 3) Build the image, scan it, push to Docker Hub (main only, when secrets exist)
+  build:
+    needs: [test]
+    runs-on: ubuntu-latest
+    env:
+      HAS_DOCKERHUB: ${{ secrets.DOCKERHUB_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - run: mkdir -p evidence
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with: {context: ., load: true, tags: task-api:ci}
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: task-api:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+          output: evidence/trivy-image.txt
+      - name: Log in to Docker Hub
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.HAS_DOCKERHUB == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Push image (latest + commit SHA)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.HAS_DOCKERHUB == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+      - uses: actions/upload-artifact@v4
+        with: {name: ev-build, path: evidence/}
+
