@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    image: ${DOCKERHUB_USERNAME:-local}/task-api:latest
+    ports: ["8080:8080"]
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      LOG_LEVEL: INFO
+    depends_on: [jaeger]
+
+  jaeger:            # tracing UI -> http://localhost:16686
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports: ["16686:16686", "4318:4318"]
+
+  prometheus:        # metrics -> http://localhost:9090
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [api]
+
+  grafana:           # dashboard -> http://localhost:3000 (admin / admin)
+    image: grafana/grafana:11.3.0
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
