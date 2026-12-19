@@ -52,8 +52,16 @@ def jaeger_detail(page, out):
 
 def ui(out):
     out.mkdir(parents=True, exist_ok=True)
+    console = []
     with sync_playwright() as p:
-        page = p.chromium.launch().new_page(viewport={"width": 1440, "height": 900})
+        try:  # full Google Chrome (preinstalled on GitHub runners) runs Grafana's frontend reliably
+            browser = p.chromium.launch(channel="chrome")
+        except Exception:
+            browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.on("console", lambda m: console.append(f"console.{m.type}: {m.text}"))
+        page.on("pageerror", lambda e: console.append(f"pageerror: {e}"))
+        page.on("requestfailed", lambda r: console.append(f"requestfailed: {r.url} {r.failure}"))
         for name, url, wait in PAGES:
             try:
                 page.goto(url, timeout=60000)
@@ -67,6 +75,7 @@ def ui(out):
                 step(page, out)
             except Exception as err:
                 print("failed", step.__name__, err)
+    (out / "browser-console.log").write_text("\n".join(console[-200:]) + "\n")
 
 
 def render(folder):
