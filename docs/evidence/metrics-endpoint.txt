@@ -1,0 +1,27 @@
+GET /metrics output (Prometheus format; in-process run)
+# HELP http_requests_total Total HTTP requests
+http_requests_total{endpoint="/tasks",method="POST",status="201"} 8.0
+http_requests_total{endpoint="/tasks",method="GET",status="200"} 1.0
+http_requests_total{endpoint="/tasks/<task_id>",method="PUT",status="200"} 1.0
+http_requests_total{endpoint="/tasks/<task_id>",method="DELETE",status="204"} 1.0
+http_requests_total{endpoint="/tasks/<task_id>",method="GET",status="404"} 1.0
+http_requests_total{endpoint="/tasks",method="POST",status="400"} 1.0
+http_requests_total{endpoint="/health",method="GET",status="200"} 1.0
+# HELP http_requests_created Total HTTP requests
+# HELP http_request_duration_seconds Request latency
+http_request_duration_seconds_count{endpoint="/tasks",method="POST"} 9.0
+http_request_duration_seconds_sum{endpoint="/tasks",method="POST"} 0.0013305019999734213
+http_request_duration_seconds_count{endpoint="/tasks",method="GET"} 1.0
+http_request_duration_seconds_sum{endpoint="/tasks",method="GET"} 4.5209999996131955e-05
+http_request_duration_seconds_count{endpoint="/tasks/<task_id>",method="PUT"} 1.0
+http_request_duration_seconds_sum{endpoint="/tasks/<task_id>",method="PUT"} 7.615600000576705e-05
+http_request_duration_seconds_count{endpoint="/tasks/<task_id>",method="DELETE"} 1.0
+http_request_duration_seconds_sum{endpoint="/tasks/<task_id>",method="DELETE"} 3.2331999989310134e-05
+http_request_duration_seconds_count{endpoint="/tasks/<task_id>",method="GET"} 1.0
+http_request_duration_seconds_sum{endpoint="/tasks/<task_id>",method="GET"} 4.089699999099139e-05
+http_request_duration_seconds_count{endpoint="/health",method="GET"} 1.0
+http_request_duration_seconds_sum{endpoint="/health",method="GET"} 3.3814000005349953e-05
+# HELP http_request_duration_seconds_created Request latency
+# HELP tasks_created_total Tasks created
+tasks_created_total 8.0
+# HELP tasks_created_created Tasks created
