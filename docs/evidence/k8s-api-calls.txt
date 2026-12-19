@@ -1,0 +1,16 @@
+$ curl http://localhost:8080/health
+{"service":"task-api","status":"ok","version":"1.0.0"}
+
+
+$ curl -X POST http://localhost:8080/tasks
+{"done":false,"id":"34dc323f-6829-4a85-9108-fef92a445e90","title":"deployed on kind"}
+
+
+$ curl http://localhost:8080/metrics | grep http_requests_total
+http_requests_total{endpoint="/health",method="GET",status="200"} 47.0
+http_requests_total{endpoint="/tasks",method="POST",status="201"} 41.0
+http_requests_total{endpoint="/tasks",method="GET",status="200"} 40.0
+http_requests_total{endpoint="/tasks/<task_id>",method="PUT",status="200"} 40.0
+http_requests_total{endpoint="/tasks/<task_id>",method="DELETE",status="204"} 10.0
+http_requests_total{endpoint="/tasks/<task_id>",method="GET",status="404"} 8.0
+http_requests_total{endpoint="/tasks",method="POST",status="400"} 5.0
