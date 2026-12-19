@@ -1,0 +1,50 @@
+openapi: 3.0.3
+info:
+  title: Task API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      summary: Liveness / readiness check
+      responses: {"200": {description: OK}}
+  /metrics:
+    get:
+      summary: Prometheus metrics
+      responses: {"200": {description: OK}}
+  /tasks:
+    get:
+      summary: List tasks
+      responses: {"200": {description: OK}}
+    post:
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/TaskInput"}
+      responses: {"201": {description: Created}, "400": {description: Invalid input}}
+  /tasks/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      summary: Get a task
+      responses: {"200": {description: OK}, "404": {description: Not found}}
+    put:
+      summary: Update a task
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/TaskInput"}
+      responses: {"200": {description: OK}, "404": {description: Not found}}
+    delete:
+      summary: Delete a task
+      responses: {"204": {description: Deleted}, "404": {description: Not found}}
+components:
+  schemas:
+    TaskInput:
+      type: object
+      properties:
+        title: {type: string, maxLength: 200, example: "Write the Dockerfile"}
+        done: {type: boolean, example: false}
