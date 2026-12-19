@@ -31,9 +31,44 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: ev-tests, path: evidence/}
 
+  # 2) SAST: Bandit (gate) + Semgrep + Trivy config scan
+  sast:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # show Bandit results in the Security tab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install "bandit[sarif]==1.8.0" semgrep
+      - name: Bandit (fails on medium/high)
+        run: |
+          mkdir -p evidence
+          bandit -r app -f sarif -o bandit.sarif || true
+          bandit -r app -ll | tee evidence/sast-bandit.txt
+          exit ${PIPESTATUS[0]}
+      - name: Semgrep (report)
+        run: semgrep scan --config p/python --config p/flask --config p/dockerfile --metrics=off app Dockerfile | tee evidence/sast-semgrep.txt
+      - name: Trivy config scan (Dockerfile + K8s manifests)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: MEDIUM,HIGH,CRITICAL
+          exit-code: "0"
+          output: evidence/sast-trivy-config.txt
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        continue-on-error: true
+        with: {sarif_file: bandit.sarif, category: bandit}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: ev-sast, path: evidence/}
+
   # 3) Build the image, scan it, push to Docker Hub (main only, when secrets exist)
   build:
-    needs: [test]
+    needs: [test, sast]
     runs-on: ubuntu-latest
     env:
       HAS_DOCKERHUB: ${{ secrets.DOCKERHUB_TOKEN != '' }}
