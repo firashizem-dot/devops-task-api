@@ -105,3 +105,45 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: ev-build, path: evidence/}
 
+  # 4) Deploy to Kubernetes (kind) + smoke test + DAST (OWASP ZAP)
+  deploy-and-dast:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image for the cluster
+        run: docker build -t task-api:ci .
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with: {cluster_name: devops, config: kind-config.yaml}
+      - name: Deploy manifests
+        run: |
+          kind load docker-image task-api:ci --name devops
+          sed -i 's#DOCKERHUB_USERNAME/task-api:latest#task-api:ci#' k8s/deployment.yaml
+          kubectl apply -k k8s/
+          kubectl -n task-api rollout status deployment/task-api --timeout=180s
+          kubectl -n task-api rollout status deployment/jaeger --timeout=180s
+      - name: Smoke test + traffic
+        run: |
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/health && break; sleep 3; done
+          ./scripts/traffic.sh http://localhost:8080
+      - name: Collect Kubernetes evidence
+        run: |
+          mkdir -p evidence
+          { echo "$ kubectl get nodes"; kubectl get nodes -o wide; echo
+            echo "$ kubectl -n task-api get pods,svc,deploy"; kubectl -n task-api get pods,svc,deploy -o wide; } > evidence/k8s-kubectl-get.txt
+          kubectl -n task-api logs deployment/task-api --tail=25 > evidence/logs-k8s-task-api.txt
+          { echo "$ curl http://localhost:8080/health"; curl -s http://localhost:8080/health; echo; echo
+            echo "$ curl -X POST http://localhost:8080/tasks"; curl -s -X POST http://localhost:8080/tasks -H 'Content-Type: application/json' -d '{"title":"deployed on kind"}'; echo; echo
+            echo "$ curl http://localhost:8080/metrics | grep http_requests_total"; curl -s http://localhost:8080/metrics | grep '^http_requests_total'; } > evidence/k8s-api-calls.txt
+      - name: DAST - OWASP ZAP API scan
+        run: |
+          chmod a+w .
+          docker run --rm --network host -v "$PWD":/zap/wrk:rw ghcr.io/zaproxy/zaproxy:stable \
+            zap-api-scan.py -t /zap/wrk/docs/openapi.yaml -f openapi \
+            -c .zap-rules.tsv -r zap-report.html -J zap-report.json -I | tee evidence/dast-zap-summary.txt
+          cp zap-report.html evidence/dast-zap-report.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: ev-k8s-dast, path: evidence/}
+
