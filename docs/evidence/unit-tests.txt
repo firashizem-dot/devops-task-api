@@ -1,13 +1,8 @@
-$ pytest -v --cov=app
-ERROR: usage: python -m pytest [options] [file_or_dir] [file_or_dir] [...]
-python -m pytest: error: unrecognized arguments: --cov=app
-  inifile: None
-  rootdir: /home/claude/devops-task-api
-
 ============================= test session starts ==============================
-platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
-rootdir: /home/claude/devops-task-api
-plugins: anyio-4.15.1, platformdirs-4.13.5
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/devops-task-api/devops-task-api
+plugins: cov-6.0.0
 collecting ... collected 5 items
 
 tests/test_api.py::test_health PASSED                                    [ 20%]
@@ -16,4 +11,14 @@ tests/test_api.py::test_validation PASSED                                [ 60%]
 tests/test_api.py::test_not_found PASSED                                 [ 80%]
 tests/test_api.py::test_metrics_and_headers PASSED                       [100%]
 
-============================== 5 passed in 0.60s ===============================
+---------- coverage: platform linux, python 3.12.16-final-0 ----------
+Name              Stmts   Miss  Cover
+-------------------------------------
+app/__init__.py       0      0   100%
+app/main.py         109      6    94%
+-------------------------------------
+TOTAL               109      6    94%
+Coverage XML written to file coverage.xml
+
+
+============================== 5 passed in 0.62s ===============================

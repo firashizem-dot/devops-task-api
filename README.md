@@ -3,7 +3,7 @@
 A small **Task Manager REST API** (Flask, under 150 lines) shipped with a full DevOps toolchain:
 CI/CD, Docker, Kubernetes, observability (metrics, logs, tracing) and security scans (SAST + DAST).
 
-![CI/CD](https://github.com/<your-user>/devops-task-api/actions/workflows/ci-cd.yml/badge.svg)
+![CI/CD](https://github.com/firashizem-dot/devops-task-api/actions/workflows/ci-cd.yml/badge.svg)
 
 ## Architecture
 
@@ -34,7 +34,7 @@ CI/CD, Docker, Kubernetes, observability (metrics, logs, tracing) and security s
 ## Project structure
 
 ```
-app/main.py                 # the API (146 lines)
+app/main.py                 # the API (147 lines)
 tests/test_api.py           # unit tests
 Dockerfile, docker-compose.yml
 k8s/                        # namespace, configmap, deployment, service, Jaeger + Prometheus
