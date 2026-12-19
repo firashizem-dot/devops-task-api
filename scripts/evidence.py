@@ -16,27 +16,35 @@ border-bottom:1px solid #30363d">$ {title}</div>
 white-space:pre-wrap;word-break:break-word">{body}</pre></body></html>"""
 
 
+PAGES = [
+    ("grafana-dashboard", "http://localhost:3000/d/task-api/task-api-overview?orgId=1&from=now-10m&to=now", 10000),
+    ("prometheus-metrics", "http://localhost:9090/graph?g0.expr=sum%20by%20(endpoint%2C%20status)"
+     "%20(rate(http_requests_total%5B1m%5D))&g0.tab=0&g0.range_input=10m", 5000),
+    ("jaeger-traces", "http://localhost:16686/search?service=task-api&limit=20&lookback=1h", 6000),
+]
+
+
 def ui(out):
     out.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         page = p.chromium.launch().new_page(viewport={"width": 1440, "height": 900})
-        page.goto("http://localhost:3000/d/task-api/task-api-overview?orgId=1&from=now-10m&to=now")
-        page.wait_for_timeout(10000)
-        page.screenshot(path=out / "grafana-dashboard.png")
-
-        page.goto("http://localhost:9090/graph?g0.expr=sum%20by%20(endpoint%2C%20status)"
-                  "%20(rate(http_requests_total%5B1m%5D))&g0.tab=0&g0.range_input=10m")
-        page.wait_for_timeout(5000)
-        page.screenshot(path=out / "prometheus-metrics.png")
-
-        page.goto("http://localhost:16686/search?service=task-api&limit=20&lookback=1h")
-        page.wait_for_timeout(6000)
-        page.screenshot(path=out / "jaeger-traces.png")
-        link = page.locator("a[href*='/trace/']").first
-        if link.count():
-            link.click()
-            page.wait_for_timeout(5000)
-            page.screenshot(path=out / "jaeger-trace-detail.png")
+        for name, url, wait in PAGES:
+            try:
+                page.goto(url, timeout=60000)
+                page.wait_for_timeout(wait)
+                page.screenshot(path=out / f"{name}.png")
+                print("captured", name)
+            except Exception as err:  # keep going: one slow page must not lose the others
+                print("failed", name, err)
+        try:
+            link = page.locator("a[href*='/trace/']").first
+            if link.count():
+                link.click()
+                page.wait_for_timeout(5000)
+                page.screenshot(path=out / "jaeger-trace-detail.png")
+                print("captured jaeger-trace-detail")
+        except Exception as err:
+            print("failed jaeger-trace-detail", err)
 
 
 def render(folder):
