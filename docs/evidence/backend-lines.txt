@@ -1,0 +1,2 @@
+$ wc -l app/main.py
+146 app/main.py
