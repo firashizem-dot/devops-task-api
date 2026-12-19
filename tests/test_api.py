@@ -40,3 +40,4 @@ def test_metrics_and_headers(client):
     assert r.status_code == 200 and b"http_requests_total" in r.data
     h = client.get("/health").headers
     assert h["X-Request-ID"] and h["X-Content-Type-Options"] == "nosniff"
+    assert h["Cross-Origin-Resource-Policy"] == "same-origin"
