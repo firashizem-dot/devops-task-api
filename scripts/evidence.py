@@ -17,11 +17,35 @@ white-space:pre-wrap;word-break:break-word">{body}</pre></body></html>"""
 
 
 PAGES = [
-    ("grafana-dashboard", "http://localhost:3000/d/task-api/task-api-overview?orgId=1&from=now-10m&to=now", 10000),
     ("prometheus-metrics", "http://localhost:9090/graph?g0.expr=sum%20by%20(endpoint%2C%20status)"
      "%20(rate(http_requests_total%5B1m%5D))&g0.tab=0&g0.range_input=10m", 5000),
-    ("jaeger-traces", "http://localhost:16686/search?service=task-api&limit=20&lookback=1h", 6000),
+    ("jaeger-traces", "http://localhost:16686/search?service=task-api&operation=POST%20%2Ftasks"
+     "&limit=20&lookback=1h", 6000),
 ]
+GRAFANA = "http://localhost:3000/d/task-api/task-api-overview?orgId=1&from=now-10m&to=now"
+JAEGER_API = "http://localhost:16686/api/traces?service=task-api&operation=POST%20%2Ftasks&limit=1&lookback=1h"
+
+
+def grafana(page, out):
+    for attempt in range(4):  # Grafana can need a while on first boot
+        page.goto(GRAFANA, wait_until="networkidle", timeout=90000)
+        try:
+            page.get_by_text("Requests per second").first.wait_for(timeout=30000)
+            page.wait_for_timeout(8000)  # let the panels draw their data
+            page.screenshot(path=out / "grafana-dashboard.png")
+            print("captured grafana-dashboard")
+            return
+        except Exception as err:
+            print("grafana not ready, retrying", attempt, err)
+            page.wait_for_timeout(10000)
+
+
+def jaeger_detail(page, out):
+    trace_id = page.request.get(JAEGER_API).json()["data"][0]["traceID"]
+    page.goto(f"http://localhost:16686/trace/{trace_id}", wait_until="networkidle")
+    page.wait_for_timeout(4000)
+    page.screenshot(path=out / "jaeger-trace-detail.png")
+    print("captured jaeger-trace-detail", trace_id)
 
 
 def ui(out):
@@ -36,15 +60,11 @@ def ui(out):
                 print("captured", name)
             except Exception as err:  # keep going: one slow page must not lose the others
                 print("failed", name, err)
-        try:
-            link = page.locator("a[href*='/trace/']").first
-            if link.count():
-                link.click()
-                page.wait_for_timeout(5000)
-                page.screenshot(path=out / "jaeger-trace-detail.png")
-                print("captured jaeger-trace-detail")
-        except Exception as err:
-            print("failed jaeger-trace-detail", err)
+        for step in (grafana, jaeger_detail):
+            try:
+                step(page, out)
+            except Exception as err:
+                print("failed", step.__name__, err)
 
 
 def render(folder):

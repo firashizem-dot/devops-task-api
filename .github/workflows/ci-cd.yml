@@ -159,6 +159,7 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://localhost:8080/health && break; sleep 3; done
       - name: Generate traffic
         run: |
+          for i in $(seq 1 40); do curl -sf http://localhost:3000/api/health && break; sleep 3; done
           ./scripts/traffic.sh http://localhost:8080
           sleep 20   # let Prometheus scrape a few times
       - uses: actions/setup-python@v5
