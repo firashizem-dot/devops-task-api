@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: task-api-config
+  namespace: task-api
+data:
+  LOG_LEVEL: "INFO"
+  SERVICE_NAME: "task-api"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger.task-api.svc.cluster.local:4318"
